@@ -1,5 +1,11 @@
 # browser-namespace
 
+## 1.4.0
+
+### Minor Changes
+
+- 3b36d5b: Publish CJS version.
+
 ## 1.3.0
 
 ### Minor Changes
