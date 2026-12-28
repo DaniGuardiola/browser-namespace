@@ -11,24 +11,17 @@ const globals = globalThis as {
   chrome?: BrowserAPI & ChromeAPI;
 };
 
-// `runtime.id` can't be required here: web pages that can message the extension don't have it, and
-// in Safari they only have `browser`.
-const fallback = (globals.chrome ?? globals.browser)!;
+export const browser: BrowserAPI = (getAPI("browser") ?? getAPI("chrome"))!;
 
-export const browser: BrowserAPI = hasBrowserAPI()
-  ? globals.browser!
-  : fallback;
-
-export const chrome: ChromeAPI = fallback;
+export const chrome: ChromeAPI = (getAPI("chrome") ?? getAPI("browser"))!;
 
 /**
- * In content scripts, `globalThis.browser` can also be a page element with `id="browser"`, or a
- * frame with `name="browser"`. Reading `runtime` from a frame of another origin throws.
+ * On pages with an element or a frame called `browser`, `globalThis.browser` can be that element or
+ * frame. Those are inherited, and the extension APIs are own properties.
  */
-function hasBrowserAPI(): boolean {
-  try {
-    return Boolean(globals.browser?.runtime?.id);
-  } catch {
-    return false;
-  }
+function getAPI(name: keyof typeof globals) {
+  // `Object.hasOwn` needs Chrome 93 or Safari 15.4.
+  return Object.prototype.hasOwnProperty.call(globalThis, name)
+    ? globals[name]
+    : undefined;
 }

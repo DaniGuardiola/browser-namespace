@@ -33,29 +33,52 @@ test("both use the only namespace there is", async () => {
 });
 
 test("each uses its own namespace when there are two", async () => {
-  const browser = api();
+  const browser = { storage: {} };
   const chrome = api();
   const loaded = await load({ browser, chrome });
   expect(loaded.browser as unknown).toBe(browser);
   expect(loaded.chrome as unknown).toBe(chrome);
 });
 
-test('ignores a page element with id="browser"', async () => {
-  const element = { id: "browser", tagName: "DIV" };
+/** Named elements and frames are not on `globalThis` itself, but on an object it inherits from. */
+async function loadOnPageWith(named: typeof globals, api: typeof globals) {
+  const prototype = Object.getPrototypeOf(globals) as object;
+  Object.setPrototypeOf(named, prototype);
+  Object.setPrototypeOf(globals, named);
+  try {
+    return await load(api);
+  } finally {
+    Object.setPrototypeOf(globals, prototype);
+  }
+}
+
+test.each([
+  ["an element", { id: "browser", tagName: "DIV" }],
+  [
+    "a form or a same-origin frame with a `runtime` element",
+    { id: "browser", runtime: { id: "hello", tagName: "INPUT" } },
+  ],
+  [
+    "a cross-origin frame",
+    {
+      get runtime() {
+        throw new DOMException("Blocked a frame", "SecurityError");
+      },
+    },
+  ],
+])("ignores %s, called `browser`", async (_, element) => {
   const chrome = api();
-  const { browser } = await load({ browser: element, chrome });
-  expect(browser as unknown).toBe(chrome);
+  const loaded = await loadOnPageWith({ browser: element }, { chrome });
+  expect(loaded.browser as unknown).toBe(chrome);
+  expect(loaded.chrome as unknown).toBe(chrome);
 });
 
-test('ignores a cross-origin frame with name="browser"', async () => {
-  const frame = {
-    get runtime() {
-      throw new DOMException("Blocked a frame", "SecurityError");
-    },
-  };
-  const chrome = api();
-  const { browser } = await load({ browser: frame, chrome });
-  expect(browser as unknown).toBe(chrome);
+test("ignores an element called `chrome`", async () => {
+  const browser = api();
+  const element = { id: "chrome", tagName: "DIV" };
+  const loaded = await loadOnPageWith({ chrome: element }, { browser });
+  expect(loaded.browser as unknown).toBe(browser);
+  expect(loaded.chrome as unknown).toBe(browser);
 });
 
 test("works on web pages in Safari, with only `browser` and no `runtime.id`", async () => {
