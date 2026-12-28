@@ -1,7 +1,7 @@
 {
   "name": "browser-namespace",
   "version": "1.4.0",
-  "description": "Cross-browser support for the `browser` namespace in browser extensions. Fully typed.",
+  "description": "One typed `browser` object for extensions that still support Chrome 147 or older.",
   "keywords": [
     "browser-extension",
     "webextension",
