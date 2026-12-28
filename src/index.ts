@@ -2,7 +2,7 @@ import type Browser from "webextension-polyfill";
 
 import type Chrome from "./chrome-types/index.ts";
 
-export { Browser, Chrome };
+export type { Browser, Chrome };
 
 export type BrowserAPI = typeof Browser;
 

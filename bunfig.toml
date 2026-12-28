@@ -1,0 +1,10 @@
+[lint]
+typeAware = true
+maxWarnings = 0
+ignorePatterns = ["src/chrome-types/"] # generated
+
+[fmt]
+ignorePatterns = [
+  "CHANGELOG.md", # written by Changesets
+  "src/chrome-types/", # generated
+]
