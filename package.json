@@ -2,7 +2,13 @@
   "name": "browser-namespace",
   "version": "1.4.0",
   "description": "Cross-browser support for the `browser` namespace in browser extensions. Fully typed.",
-  "keywords": ["browser-extension", "webextension", "chrome-extension", "firefox-addon", "types"],
+  "keywords": [
+    "browser-extension",
+    "webextension",
+    "chrome-extension",
+    "firefox-addon",
+    "types"
+  ],
   "homepage": "https://github.com/DaniGuardiola/browser-namespace#readme",
   "bugs": "https://github.com/DaniGuardiola/browser-namespace/issues",
   "repository": {
@@ -24,7 +30,10 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist", "src"],
+  "files": [
+    "dist",
+    "src"
+  ],
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "check:package": "scripts/check-package.sh",
