@@ -2,6 +2,7 @@
 # Packs the package and checks the tarball, the way someone installing it gets it.
 set -e
 
+root=$PWD
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 
@@ -16,3 +17,17 @@ cd "$dir"
 echo "{}" > package.json
 npm install --no-audit --no-fund ./package.tgz
 node -e "import('$npm_package_name')"
+
+# Its types must not add globals.
+cat > globals.ts <<'TS'
+import "browser-namespace";
+// @ts-expect-error
+globalThis.document;
+// @ts-expect-error
+globalThis.chrome;
+TS
+tsc --noEmit --module nodenext --lib es2023 --types "" --skipLibCheck globals.ts
+
+# They must also work together with the global ones from @types/chrome.
+tsc --noEmit --module nodenext --lib es2023,dom --typeRoots "$root/node_modules/@types" --types chrome \
+  "node_modules/$npm_package_name/dist/index.d.ts"
