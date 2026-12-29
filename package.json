@@ -1,62 +1,60 @@
 {
   "name": "browser-namespace",
-  "description": "Cross-browser support for the `browser` namespace in browser extensions. Fully typed.",
-  "version": "1.4.0",
-  "author": {
-    "email": "hi@daniguardio.la",
-    "name": "Dani Guardiola",
-    "url": "https://dio.la/"
+  "version": "2.0.0",
+  "description": "One typed `browser` object for extensions that still support Chrome 147 or older.",
+  "keywords": [
+    "browser-extension",
+    "webextension",
+    "chrome-extension",
+    "firefox-addon",
+    "types"
+  ],
+  "homepage": "https://github.com/DaniGuardiola/browser-namespace#readme",
+  "bugs": "https://github.com/DaniGuardiola/browser-namespace/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DaniGuardiola/browser-namespace.git"
   },
   "license": "MIT",
+  "author": {
+    "name": "Dani Guardiola",
+    "email": "github.contact@alias.dio.la",
+    "url": "https://dio.la/"
+  },
   "type": "module",
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "prepare": "tshy",
-    "publish": "changeset publish",
-    "download-chrome-types": "bun scripts/download-chrome-types.ts"
-  },
-  "dependencies": {
-    "@types/webextension-polyfill": "*",
-    "@types/filesystem": "*",
-    "@types/har-format": "*"
-  },
-  "devDependencies": {
-    "@changesets/cli": "^2.27.1",
-    "@types/pacote": "^11.1.8",
-    "@typescript-eslint/eslint-plugin": "^7.1.0",
-    "@typescript-eslint/parser": "^7.1.0",
-    "bun-types": "latest",
-    "eslint": "^8.57.0",
-    "eslint-plugin-import": "^2.29.1",
-    "eslint-plugin-simple-import-sort": "^12.0.0",
-    "package-up": "^5.0.0",
-    "pacote": "^17.0.6",
-    "prettier": "^3.2.5",
-    "tempy": "^3.1.0",
-    "tshy": "^1.11.1",
-    "typescript": "^5.3.3"
-  },
-  "tshy": {
-    "exports": {
-      "./package.json": "./package.json",
-      ".": "./src/index.ts"
-    }
-  },
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     "./package.json": "./package.json",
     ".": {
-      "import": {
-        "types": "./dist/esm/index.d.ts",
-        "default": "./dist/esm/index.js"
-      },
-      "require": {
-        "types": "./dist/commonjs/index.d.ts",
-        "default": "./dist/commonjs/index.js"
-      }
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     }
   },
-  "main": "./dist/commonjs/index.js",
-  "types": "./dist/commonjs/index.d.ts"
+  "files": [
+    "dist",
+    "!dist/chrome-types/index.d.ts.map",
+    "src",
+    "!src/chrome-types/index.ts"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "check:package": "scripts/check-package.sh",
+    "prepack": "bun run build",
+    "generate:chrome-types": "bun scripts/generate-chrome-types.ts"
+  },
+  "dependencies": {
+    "@types/har-format": "^1.2.16",
+    "@types/webextension-polyfill": "^0.12.6"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@changesets/cli": "^3.2.0",
+    "@types/bun": "^1.5.0",
+    "@types/chrome": "^0.3.10",
+    "publint": "^0.3.25",
+    "typescript": "^7.1.2"
+  },
+  "packageManager": "bun@1.5.0"
 }
