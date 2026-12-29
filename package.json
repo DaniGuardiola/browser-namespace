@@ -1,6 +1,6 @@
 {
   "name": "browser-namespace",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "One typed `browser` object for extensions that still support Chrome 147 or older.",
   "keywords": [
     "browser-extension",
